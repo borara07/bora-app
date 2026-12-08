@@ -71,7 +71,7 @@ function findBook(subject, name) {
 }
 
 /* 비상 · 천재처럼 같은 출판사 책이 둘인 학교 (선생님 확인) */
-const AUTHOR = { '용문고|공통국어2': '비상(박영민)' };
+const AUTHOR = { '용문고|공통국어2': '비상(강호영)' };
 
 /* ---------- 시험 범위 풀기 ---------- */
 const ctx = {}; ctx.window = ctx; vm.createContext(ctx);
