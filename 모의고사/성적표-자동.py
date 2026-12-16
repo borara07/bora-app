@@ -1,5 +1,5 @@
 # 성적표를 한 번에 만드는 스크립트입니다.
-# (선생님은 이 파일을 쓰지 않습니다. 만들어진 엑셀·PDF만 쓰시면 됩니다)
+# (선생님은 이 파일을 쓰지 않습니다. 만들어진 PDF·그림만 쓰시면 됩니다)
 # -*- coding: utf-8 -*-
 """보라! 국어전문학원 성적표 자동 만들기
 
@@ -21,6 +21,7 @@
      · 일부만 푼 줄 → 그대로 넣고, 못 푼 문항 수를 알려 줍니다
      · 학교 이름 → 명단에서 쓰는 짧은 이름으로 맞춥니다 (○○여자고등학교 → ○○여고)
      · 점수 → 앱에 저장된 점수와 다시 계산한 점수가 같은지 반드시 검산합니다
+     · 학생마다 성적 쪽(첫 장)만 그림(PNG)으로도 만듭니다 → 개인별그림 폴더
    검산이 틀리면 성적표를 만들지 않고 멈춥니다."""
 import datetime, importlib.util, io, json, os, re, shutil, subprocess, sys, zipfile
 
@@ -141,7 +142,20 @@ def 쪽나누기(pdf, 이름들, 둘곳, 머리):
     with zipfile.ZipFile(압축, 'w', zipfile.ZIP_DEFLATED) as z:
         for 길 in 길들:
             z.write(길, os.path.basename(길))
-    return 압축, 책.page_count, 못찾음
+
+    # 학생마다 성적 쪽(첫 장)만 그림 파일로도 만듭니다. 분석 쪽은 넣지 않습니다.
+    그림폴더 = os.path.join(둘곳, '개인별그림')
+    os.makedirs(그림폴더, exist_ok=True)
+    그림들 = []
+    for i, 이름 in enumerate(이름들):
+        그림 = os.path.join(그림폴더, '%s-%s.png' % (머리, 이름))
+        책[i].get_pixmap(dpi=200).save(그림)
+        그림들.append(그림)
+    그림압축 = os.path.join(둘곳, '%s-개인별성적표-그림.zip' % 머리)
+    with zipfile.ZipFile(그림압축, 'w', zipfile.ZIP_DEFLATED) as z:
+        for 그림 in 그림들:
+            z.write(그림, os.path.basename(그림))
+    return 압축, 책.page_count, 못찾음, 그림들, 그림압축
 
 
 def main():
@@ -227,7 +241,7 @@ def main():
                            '--outdir', 둘곳, 엑셀],
                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     pdf = os.path.splitext(엑셀)[0] + '.pdf'
-    압축, 쪽수, 못찾음 = 쪽나누기(pdf, [st['name'] for st in 학생들], 둘곳, 머리)
+    압축, 쪽수, 못찾음, 그림들, 그림압축 = 쪽나누기(pdf, [st['name'] for st in 학생들], 둘곳, 머리)
 
     # ---------- 알려 주기 ----------
     평균 = sum(st['점수'] for st in 학생들) / float(len(학생들))
@@ -261,6 +275,7 @@ def main():
     print('엑셀     : %s' % 엑셀)
     print('전체 PDF : %s' % pdf)
     print('개인별   : %s' % 압축)
+    print('개인그림 : %s (%d장)' % (그림압축, len(그림들)))
     print('PDF 쪽수 : %d (학생 %d쪽 + 분석 %d쪽)' % (쪽수, len(학생들), 쪽수 - len(학생들)))
 
 
