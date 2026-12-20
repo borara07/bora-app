@@ -2332,3 +2332,7 @@ select.input {
   opacity: 0.45;
   cursor: default;
 }
+
+/* 정기고사 성적표: 선생님이 나눈 줄을 그대로 보여 줍니다 (보완 포인트·총평) */
+.wrong-q .example span:last-child,
+.report-bullets li { white-space: pre-line; }
