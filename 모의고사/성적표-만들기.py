@@ -266,7 +266,7 @@ def style_report_sheet(ws):
     ws.print_options.verticalCentered = True
 
 # ---------- 만들기 ----------
-def main(round_title, students, out, exams_path):
+def main(round_title, students, out, exams_path, avg=None):
     book = read_exams(exams_path)
     def label(e):
         g = e.get('grade') or ''
@@ -297,7 +297,9 @@ def main(round_title, students, out, exams_path):
         st['grade'] = grade_of(st['score'], st['cuts'])
         if sum(st['point']) != 100:
             raise SystemExit('%s 의 배점 합이 %d점입니다.' % (ch or '공통', sum(st['point'])))
-    avg = sum(s['score'] for s in students) / len(students)
+    # 응시생 평균 — 따로 주면(같은 회차를 본 학생 전체 평균 등) 그 값을 씁니다
+    if avg is None:
+        avg = sum(s['score'] for s in students) / len(students)
     targets = rnd.choices if rnd.choices else ['']
 
     wb = Workbook(); wb.remove(wb.active)

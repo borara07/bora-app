@@ -163,6 +163,7 @@ def main():
     시행일 = None
     명단파일 = None
     exams경로 = 기본_EXAMS
+    평균기록파일 = None   # 주면 응시생 평균을 이 기록 전체로 냅니다 (같은 회차를 본 학생 모두)
     남은 = []
     i = 0
     while i < len(인수):
@@ -172,11 +173,13 @@ def main():
             명단파일 = 인수[i + 1]; i += 2
         elif 인수[i] == '--exams' and i + 1 < len(인수):
             exams경로 = 인수[i + 1]; i += 2
+        elif 인수[i] == '--평균기록' and i + 1 < len(인수):
+            평균기록파일 = 인수[i + 1]; i += 2
         else:
             남은.append(인수[i]); i += 1
     if len(남은) < 2:
         raise SystemExit('쓰는 법: python3.13 성적표-자동.py 기록.json 만들폴더 '
-                         '[--시행일 2026-10-25] [--명단 명단.json] [--exams exams.js]')
+                         '[--시행일 2026-10-25] [--명단 명단.json] [--exams exams.js] [--평균기록 전체기록.json]')
     기록파일, 둘곳 = 남은[0], 남은[1]
     os.makedirs(둘곳, exist_ok=True)
 
@@ -236,7 +239,25 @@ def main():
     # ---------- 엑셀·PDF·압축 ----------
     머리 = re.sub(r'[ ·]+', '-', 회차).strip('-')
     엑셀 = os.path.join(둘곳, '%s-성적표.xlsx' % 머리)
-    만들기.main(회차, [dict(st) for st in 학생들], 엑셀, 쓸exams)
+    # ---------- 응시생 평균 (따로 받은 전체 기록이 있으면 그것으로) ----------
+    전체평균 = None
+    전체인원 = len(학생들)
+    if 평균기록파일:
+        전체기록 = json.load(io.open(평균기록파일, encoding='utf-8'))
+        전체회차, 전체학생, _, _ = 정리(전체기록, 명단)
+        if 전체회차 != 회차:
+            raise SystemExit('평균기록의 회차(%s)가 성적표 회차(%s)와 다릅니다.' % (전체회차, 회차))
+        점수들 = []
+        for st in 전체학생:
+            과목 = st['choice'] or (묶음.choices[0] if 묶음.choices else '')
+            정답 = 묶음.key(과목); 배점 = 묶음.point(과목)
+            점수 = sum(p for g, p, m in zip(정답, 배점, st['ans']) if m == g)
+            if st['앱점수'] is not None and 점수 != st['앱점수']:
+                raise SystemExit('평균기록의 %s 학생 점수가 앱(%s)과 다시 계산(%d)이 다릅니다.' % (st['name'], st['앱점수'], 점수))
+            점수들.append(점수)
+        전체평균 = sum(점수들) / float(len(점수들)); 전체인원 = len(점수들)
+
+    만들기.main(회차, [dict(st) for st in 학생들], 엑셀, 쓸exams, avg=전체평균)
     subprocess.check_call(['soffice', '--headless', '--convert-to', 'pdf',
                            '--outdir', 둘곳, 엑셀],
                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -250,6 +271,8 @@ def main():
     print('인원   : %d명 · 평균 %.1f점 · 최고 %d · 최저 %d'
           % (len(학생들), 평균, max(st['점수'] for st in 학생들),
              min(st['점수'] for st in 학생들)))
+    if 전체평균 is not None:
+        print('성적표의 응시생 평균 : %.1f점 (이 회차를 본 %d명 전체 기준)' % (전체평균, 전체인원))
     print('')
     print('| 이름 | 학교 | 점수 | 등급 | 틀린 문항 | 못 푼 문항 |')
     print('|---|---|---|---|---|---|')
