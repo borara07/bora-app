@@ -62,7 +62,8 @@ const pointHtml = B.points.map(([t, d], i) => `<li><span class="n">${i + 1}</spa
 const tipHtml = B.tips.map(([t, d], i) => `<li><div class="tip-k"><span class="n">${i + 1}</span>${esc(t)}</div><p class="tip-v">${esc(d)}</p></li>`).join('');
 const keys = (B.key || []).map(([no, t, d]) => ({ q: qs.find(q => String(q.no) === String(no)), no, t, d })).filter(k => k.q);
 const noTxt = no => String(no).replace(/^서답형\s*/, '서');
-const keyHtml = keys.map(k => `<li><span class="kno">${esc(noTxt(k.no))}<small>번</small></span><div><div class="kh"><h4>${esc(k.t)}</h4><span class="kp">${k.q.point}점</span></div><p>${esc(k.d).replace(/'-[^' ]+-'/g, m => `<span class="nw">${m}</span>`)}</p></div></li>`).join('');
+const tagOf = no => String(no) === String(exam.best) ? '대표 유형' : String(no) === String(exam.hardest) ? '고난도' : '';
+const keyHtml = keys.map(k => `<li><span class="kno">${esc(noTxt(k.no))}<small>번</small></span><div><div class="kh"><h4>${tagOf(k.no) ? `<em class="ktag">${tagOf(k.no)}</em>` : ''}${esc(k.t)}</h4><span class="kp">${k.q.point}점</span></div><p>${esc(k.d).replace(/'-[^' ]+-'/g, m => `<span class="nw">${m}</span>`)}</p></div></li>`).join('');
 const cutLine = (exam.cut || exam.average)
   ? `<p class="cut">${exam.cut ? '1등급 컷 <b>' + esc(exam.cut) + '</b>' : ''}${exam.cut && exam.average ? ' · ' : ''}${exam.average ? '평균 <b>' + esc(exam.average) + '</b>' : ''}</p>`
   : `<p class="cut">${missing('1등급 컷 · 평균')}</p>`;
@@ -85,7 +86,7 @@ const plain = [
   `· 과목: ${subject}`, `· 교과서: ${book || '—'}`, `· 평가 비율: ${exam.grading || '(시험지와 함께 받으면 채움)'}`,
   `· 문항 구성: ${compo} (만점 ${full}점)`, `· 영역: ${areaLine}`, `· 출처: ${srcLine}`, '',
   `■ ${exam.school} 국어 시험은`, ...B.points.map(([t, d], i) => `${i + 1}. ${t}\n   ${d}`), '',
-  ...(keys.length ? ['■ 점수를 가른 문항', ...keys.map(k => `${noTxt(k.no)}번 ${k.t} (${k.q.point}점)\n   ${k.d}`), ''] : []),
+  ...(keys.length ? ['■ 눈여겨볼 문항', ...keys.map(k => `${noTxt(k.no)}번 ${tagOf(k.no) ? '[' + tagOf(k.no) + '] ' : ''}${k.t} (${k.q.point}점)\n   ${k.d}`), ''] : []),
   `■ ${exam.school} 국어 내신 대비 전략`, ...B.tips.map(([t, d], i) => `${i + 1}. ${t}\n   ${d}`), '',
   '보라국어 정기고사 분석'
 ].join('\n');
@@ -193,6 +194,7 @@ h1 small { display: block; font-family: var(--body); font-size: 15px; font-weigh
 .kno small { font-size: 12px; font-weight: 600; align-self: end; margin-bottom: 4px; }
 .kh { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 .kh h4 { font-family: var(--title); font-size: 18px; font-weight: 600; color: var(--deep); line-height: 1.4; margin: 0; }
+.ktag { font-style: normal; display: inline-block; vertical-align: 2px; background: var(--deep); color: #fff; border-radius: 6px; padding: 1px 7px; margin-right: 7px; font-family: var(--body); font-size: 12px; font-weight: 600; }
 .kp { flex: none; font-size: 14px; font-weight: 600; color: var(--soft); font-variant-numeric: tabular-nums; }
 .nw { white-space: nowrap; }
 .keys p { margin: 4px 0 0; font-size: 15px; color: var(--ink-2); word-break: keep-all; overflow-wrap: anywhere; }
@@ -226,10 +228,10 @@ h1 small { display: block; font-family: var(--body); font-size: 15px; font-weigh
     <div class="foot"><span>${esc(exam.school)} ${esc(exam.grade)} · ${year} ${half}고사</span><img src="${logo('mark.png')}" alt=""></div>
   </section>
 
-  ${keys.length ? `<section class="card" aria-label="점수를 가른 문항">
+  ${keys.length ? `<section class="card" aria-label="눈여겨볼 문항">
     <div class="card-top"><img src="${logo('logo-h.png')}" alt="보라국어"><span>정기고사 분석</span></div>
     <div class="sec">
-      <h2>점수를 가른 문항</h2>
+      <h2>눈여겨볼 문항</h2>
       <ol class="keys">${keyHtml}</ol>
     </div>
     <div class="foot"><span>${esc(exam.school)} ${esc(exam.grade)} · ${year} ${half}고사</span><img src="${logo('mark.png')}" alt=""></div>
