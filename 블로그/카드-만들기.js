@@ -11,6 +11,8 @@ if (!exam) { console.error('시험을 찾지 못했습니다:', label); process.
 const sched = vm.runInContext(`findSchoolSchedule(${JSON.stringify(exam.school)}, ${JSON.stringify(exam.grade)}, ${JSON.stringify(exam.term)})`, ctx) || {};
 const levels = vm.runInContext('schoolLevels', ctx)(exam);
 
+// 로고는 그림 파일을 글 안에 넣어, 카드 파일 하나만 열어도 보이게 합니다
+const logo = f => 'data:image/png;base64,' + fs.readFileSync(path.join(REPO, 'logo', f)).toString('base64');
 const r1 = n => Math.round(n * 10) / 10;
 const qs = exam.questions;
 const isEssay = q => /^서답형/.test(String(q.form || '')) || /^서답형/.test(String(q.no));
@@ -141,7 +143,7 @@ h1 small { display: block; font-family: var(--body); font-size: 15px; color: #d9
   <p class="guide"><b>${esc(label)}</b> 블로그 카드 시안입니다. 카드 두 장을 각각 그림으로 저장해 블로그에 올리고, 맨 아래 글은 본문에 붙여 넣습니다. 점선 칸은 시험지와 함께 받으면 채웁니다.</p>
 
   <section class="card" aria-label="${esc(exam.school)} 국어 시험은">
-    <div class="card-top"><img src="logo/mark-white.png" alt=""><span>보라국어 정기고사 분석</span><span class="rule"></span></div>
+    <div class="card-top"><img src="${logo('mark-white.png')}" alt=""><span>보라국어 정기고사 분석</span><span class="rule"></span></div>
     <h1>${esc(exam.school)} ${esc(exam.grade.replace('고', ''))}학년 '${esc(subject)}'<small>${year} ${half}고사</small></h1>
     <dl class="facts">${factHtml}</dl>
     <div><p class="range-k">시험 범위</p><ul class="range">${rangeHtml}</ul></div>
@@ -154,16 +156,16 @@ h1 small { display: block; font-family: var(--body); font-size: 15px; color: #d9
         ${cutLine}
       </div>
     </div>
-    <div class="foot"><img src="logo/logo-h.png" alt="보라국어"></div>
+    <div class="foot"><img src="${logo('logo-h-white.png')}" alt="보라국어"></div>
   </section>
 
   <section class="card" aria-label="${esc(exam.school)} 국어 내신 대비 전략">
-    <div class="card-top"><img src="logo/mark-white.png" alt=""><span>보라국어 정기고사 분석</span><span class="rule"></span></div>
+    <div class="card-top"><img src="${logo('mark-white.png')}" alt=""><span>보라국어 정기고사 분석</span><span class="rule"></span></div>
     <div class="box">
       <div class="box-h"><span class="badge">2</span><h2>${esc(exam.school)} 국어 내신 대비 전략</h2></div>
       <div class="box-b"><ol class="tips">${tipHtml}</ol></div>
     </div>
-    <div class="foot"><img src="logo/logo-h.png" alt="보라국어"></div>
+    <div class="foot"><img src="${logo('logo-h-white.png')}" alt="보라국어"></div>
   </section>
 
   <section class="copy-box">
