@@ -13,6 +13,20 @@ const levels = vm.runInContext('schoolLevels', ctx)(exam);
 
 // 로고는 그림 파일을 글 안에 넣어, 카드 파일 하나만 열어도 보이게 합니다
 const logo = f => 'data:image/png;base64,' + fs.readFileSync(path.join(REPO, 'logo', f)).toString('base64');
+
+// 글씨체: 카드에 나오는 글자만 남겨(pyftsubset) 파일 안에 넣습니다. 못 하면 휴대폰 기본 글씨체로 보입니다.
+// 옛한글 낱자(ᄂᆞ·ᅀᆞᆸ 등)는 두 글씨체에 없어서, unicode-range 로 빼고 휴대폰 기본 글씨체가 그리게 둡니다.
+const { execFileSync } = require('child_process'), os = require('os');
+function fontFace(family, file, weight, text) {
+  try {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'font-'));
+    const tf = path.join(tmp, 't.txt'), out = path.join(tmp, 'f.woff2');
+    fs.writeFileSync(tf, text + ' 0123456789·―—–…%()[]<>「」\'"');
+    execFileSync('pyftsubset', [path.join(__dirname, '글씨체', file), '--text-file=' + tf, '--flavor=woff2', '--output-file=' + out], { stdio: 'ignore' });
+    const b64 = fs.readFileSync(out).toString('base64'); fs.rmSync(tmp, { recursive: true, force: true });
+    return `@font-face { font-family: "${family}"; src: url(data:font/woff2;base64,${b64}) format("woff2"); font-weight: ${weight}; unicode-range: U+0000-10FF, U+1200-A95F, U+A980-D7AF, U+E000-FFFF; }`;
+  } catch (e) { return ''; }
+}
 const r1 = n => Math.round(n * 10) / 10;
 const qs = exam.questions;
 const isEssay = q => /^서답형/.test(String(q.form || '')) || /^서답형/.test(String(q.no));
@@ -61,111 +75,113 @@ const plain = [
   '보라국어 정기고사 분석'
 ].join('\n');
 
+const allText = JSON.stringify(exam) + plain + label + subject + book + year + half + compo + areaLine + srcLine + JSON.stringify(sched)
+  + '정기고사 분석 국어 시험은 내신 대비 전략 시험 범위 출처 교과서 배점으로 본 난도 하 중 상 학년 평가 비율 등급 컷 평균 시험지와 함께 받으면 채웁니다 블로그 본문에 붙여 넣을 글 복사 문항 점 카드 시안입니다 두 장을 각각 그림으로 저장해 올리고 맨 아래는 넣습니다 점선 칸은 선택했어요 길게 눌러 복사했어요 보라국어';
+const fontFaces = [
+  fontFace('Paperlogy', 'Paperlogy-6SemiBold.ttf', 600, allText),
+  fontFace('Paperlogy', 'Paperlogy-7Bold.ttf', 700, allText),
+  fontFace('Pretendard', 'Pretendard-Regular.otf', 400, allText),
+  fontFace('Pretendard', 'Pretendard-SemiBold.otf', 600, allText),
+].join('\n');
 const html = `<title>${esc(exam.school)} 정기고사 분석</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
-/* 블로그에 올릴 카드 두 장 — 보라국어 연보라·진보라, 카드 한 장씩 그림으로 저장해 씁니다.
-   카드는 블로그 이미지라 밝은 한 가지 모습으로 고정합니다 (어두운 화면에서도 같은 카드). */
-@font-face { font-family: "고운밤"; src: url("fonts/goun-bam.woff2") format("woff2"); font-display: swap; unicode-range: U+0020-007E, U+1100-11FF, U+3130-318F, U+AC00-D7A3, U+2018-201D, U+00B7; }
-@font-face { font-family: "나눔스퀘어"; src: url("fonts/square.woff2") format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0020-007E, U+1100-11FF, U+3130-318F, U+AC00-D7A3, U+2018-201D, U+00B7; }
-@font-face { font-family: "나눔스퀘어"; src: url("fonts/square-bold.woff2") format("woff2"); font-weight: 700; font-display: swap; unicode-range: U+0020-007E, U+1100-11FF, U+3130-318F, U+AC00-D7A3, U+2018-201D, U+00B7; }
-@font-face { font-family: "나눔스퀘어"; src: url("fonts/square-extrabold.woff2") format("woff2"); font-weight: 800; font-display: swap; unicode-range: U+0020-007E, U+1100-11FF, U+3130-318F, U+AC00-D7A3, U+2018-201D, U+00B7; }
+/* 블로그에 올릴 카드 두 장 — 흰 바탕에 로고 진보라 한 가지만 씁니다.
+   진보라는 제목·번호·막대·가는 선에만, 연보라는 아주 옅은 바탕에만 씁니다.
+   큰 글씨는 페이퍼로지, 본문은 프리텐다드 (블로그/글씨체). 카드는 그림으로 저장하므로 밝은 모습 하나로 고정합니다. */
+${fontFaces}
 :root {
-  --page: #f3effb;     /* 페이지 바탕 */
-  --deep: #582b8d;     /* 로고 진보라 — 카드 바탕 */
-  --lav: #ece6fb;      /* 연보라 — 안쪽 상자 */
-  --paper: #ffffff;
-  --ink: #241c3c;
-  --ink-2: #4a4166;
-  --muted: #6f6494;
-  --accent: #7c3aed;
-  --line: #ddd4f4;
-  --title: "고운밤", "나눔스퀘어", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  --body: "나눔스퀘어", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --page: #f6f4f8;     /* 페이지 바탕 (카드 바깥) */
+  --paper: #ffffff;    /* 카드 바탕 */
+  --deep: #582b8d;     /* 로고 진보라 — 강조는 이 색 하나 */
+  --soft: #a182b9;     /* 로고 안의 옅은 보라 — 보조 글씨 */
+  --pale: #f4eff8;     /* 아주 옅은 보라 — 이름표 바탕·막대 바닥 */
+  --line: #e6deef;     /* 가는 선 */
+  --ink: #26222c;      /* 글씨 (진한 회색) */
+  --ink-2: #4d4855;
+  --muted: #8a8492;
+  --title: "Paperlogy", "Pretendard", "Apple SD Gothic Neo", "Noto Sans CJK KR", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  --body: "Pretendard", "Apple SD Gothic Neo", "Noto Sans CJK KR", "Noto Sans KR", "Malgun Gothic", sans-serif;
   color-scheme: light;
 }
-* { box-sizing: border-box; }
-body { word-break: keep-all; margin: 0; background: var(--page); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.6;
+* { box-sizing: border-box; min-width: 0; }
+body { word-break: keep-all; margin: 0; background: var(--page); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.65;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 48px; }
 .wrap { max-width: 760px; margin: 0 auto; display: grid; gap: 22px; }
 .guide { font-size: 14px; color: var(--muted); margin: 0; }
 .guide b { color: var(--ink-2); }
-.card { background: var(--deep); color: #fff; border-radius: 22px; padding: clamp(18px, 4vw, 34px); display: grid; gap: 18px; }
-.card-top { display: flex; align-items: center; gap: 10px; font-size: 13px; letter-spacing: .12em; color: #d9ccf5; }
-.card-top img { width: 28px; height: auto; }
-.card-top .rule { flex: 1; height: 1px; background: rgba(255,255,255,.28); }
-h1, h2 { font-family: var(--title); font-weight: 400; margin: 0; -webkit-text-stroke: .013em currentColor; text-wrap: balance; line-height: 1.3; }
-h1 { font-size: clamp(24px, 5vw, 32px); }
-h1 small { display: block; font-family: var(--body); font-size: 15px; color: #d9ccf5; -webkit-text-stroke: 0; margin-top: 4px; }
-.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 22px; margin: 0; }
-.fact { display: grid; grid-template-columns: 82px 1fr; gap: 10px; align-items: start; min-width: 0; }
-.fact dt { background: var(--paper); color: var(--deep); font-weight: 800; font-size: 13px; text-align: center; border-radius: 999px; padding: 3px 0; }
-.fact dd { margin: 0; font-size: 15px; min-width: 0; overflow-wrap: anywhere; }
-.range { font-size: 14px; color: #e7defb; margin: 0; padding-left: 18px; display: grid; gap: 2px; }
-.range.units .w { color: #c9b8f2; }
-.range-k { font-size: 13px; font-weight: 800; letter-spacing: .06em; color: #d9ccf5; margin: 0 0 4px; }
-.box { background: var(--paper); color: var(--ink); border-radius: 18px; overflow: hidden; }
-.box-h { background: var(--lav); padding: 14px 22px; display: flex; align-items: center; gap: 10px; }
-.box-h h2 { font-size: 22px; color: var(--deep); }
-.box-b { padding: 18px 22px 22px; display: grid; gap: 16px; }
-.badge { width: 30px; height: 30px; border-radius: 50%; background: var(--deep); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 15px; flex: none; }
-.points { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
-.points li { display: grid; grid-template-columns: 26px 1fr; gap: 10px; }
-.n { width: 24px; height: 24px; border-radius: 6px; background: var(--accent); color: #fff; font-size: 13px; font-weight: 800; display: inline-grid; place-items: center; margin-top: 2px; }
-.points h4 { margin: 0; font-size: 17px; font-weight: 800; color: var(--ink); }
-.points p { white-space: pre-line; margin: 2px 0 0; font-size: 14.5px; color: var(--ink-2); }
-.bars { display: grid; gap: 8px; }
-.bar { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; font-size: 14px; }
-.bk { font-weight: 800; color: var(--deep); }
-.bt { height: 10px; background: var(--lav); border-radius: 5px; overflow: hidden; }
-.bt i { display: block; height: 100%; background: var(--accent); border-radius: 5px; }
-.bv { color: var(--muted); font-variant-numeric: tabular-nums; }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 20px; padding: clamp(20px, 4.5vw, 40px); display: grid; gap: 22px; }
+.card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 2px solid var(--deep); }
+.card-top img { height: 22px; width: auto; }
+.card-top span { font-size: 13px; color: var(--soft); font-weight: 600; }
+h1, h2, h4 { font-family: var(--title); margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(26px, 5.4vw, 36px); font-weight: 700; line-height: 1.25; color: var(--ink); }
+h1 b { color: var(--deep); font-weight: 700; }
+h1 small { display: block; font-family: var(--body); font-size: 15px; font-weight: 400; color: var(--muted); margin-top: 6px; }
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.fact { padding: 12px 14px 12px 0; }
+.fact + .fact { padding-left: 14px; border-left: 1px solid var(--line); }
+.fact dt { font-size: 12.5px; font-weight: 600; color: var(--deep); margin-bottom: 2px; }
+.fact dd { margin: 0; font-size: 15px; overflow-wrap: anywhere; }
+.range-k { font-size: 12.5px; font-weight: 600; color: var(--deep); margin: 0 0 6px; }
+.range { list-style: none; font-size: 14.5px; color: var(--ink-2); margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.range li { background: var(--pale); border-radius: 8px; padding: 3px 10px; }
+.sec { display: grid; gap: 18px; }
+.sec h2 { font-size: clamp(21px, 4.4vw, 25px); font-weight: 600; color: var(--deep); }
+.points { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+.points li { display: grid; grid-template-columns: 30px 1fr; gap: 12px; }
+.n { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--deep); color: var(--deep); font-size: 14px; font-weight: 600; display: inline-grid; place-items: center; flex: none; font-family: var(--body); }
+.points h4 { font-size: 18px; font-weight: 600; color: var(--ink); line-height: 1.4; margin-top: 2px; }
+.points p { white-space: pre-line; margin: 4px 0 0; font-size: 15px; color: var(--ink-2); }
+.bars { display: grid; gap: 10px; padding: 16px 18px; background: var(--pale); border-radius: 14px; }
+.bar { display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; align-items: center; font-size: 14px; }
+.bk { font-weight: 600; color: var(--ink); }
+.bt { height: 8px; background: var(--paper); border-radius: 4px; overflow: hidden; }
+.bt i { display: block; height: 100%; background: var(--deep); border-radius: 4px; }
+.bv { color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .meta { font-size: 13.5px; color: var(--muted); margin: 0; }
 .cut { margin: 0; font-size: 15px; }
-.tips { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.tips li { display: grid; grid-template-columns: minmax(150px, 34%) 1fr; gap: 12px; align-items: stretch; }
-.tip-k { background: var(--lav); border-radius: 12px; padding: 12px; font-family: var(--title); font-size: 17px; -webkit-text-stroke: .013em currentColor; color: var(--deep); display: flex; gap: 8px; align-items: flex-start; word-break: keep-all; }
-.tip-k .n { font-family: var(--body); -webkit-text-stroke: 0; }
-.tip-v { white-space: pre-line; margin: 0; border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: 14.5px; color: var(--ink-2); }
-.foot { display: flex; justify-content: flex-end; }
-.foot img { height: 22px; width: auto; filter: brightness(0) invert(1); opacity: .9; }
-.todo { display: inline-block; font-size: 13px; color: #fff; border: 1px dashed rgba(255,255,255,.6); border-radius: 6px; padding: 0 6px; }
-.box .todo { color: var(--muted); border-color: var(--line); }
+.tips { list-style: none; margin: 0; padding: 0; display: grid; }
+.tips li { display: grid; grid-template-columns: minmax(150px, 33%) 1fr; gap: 18px; padding: 16px 0; border-top: 1px solid var(--line); }
+.tips li:last-child { border-bottom: 1px solid var(--line); }
+.tip-k { font-family: var(--title); font-size: 18px; font-weight: 600; color: var(--deep); display: flex; gap: 10px; align-items: flex-start; line-height: 1.4; }
+.tip-v { white-space: pre-line; margin: 0; font-size: 15px; color: var(--ink-2); }
+.foot { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--muted); }
+.foot img { height: 20px; width: auto; }
+.todo { display: inline-block; font-size: 13px; color: var(--muted); border: 1px dashed var(--soft); border-radius: 6px; padding: 0 6px; }
 .copy-box { background: var(--paper); border-radius: 16px; padding: 18px; display: grid; gap: 10px; border: 1px solid var(--line); }
 .copy-box h3 { margin: 0; font-size: 16px; }
 .copy-box pre { margin: 0; white-space: pre-wrap; font-family: var(--body); font-size: 14px; color: var(--ink-2); background: var(--page); border-radius: 10px; padding: 12px; max-height: 260px; overflow: auto; }
-.copy-btn { justify-self: start; min-height: 44px; padding: 0 18px; border-radius: 12px; border: 0; background: var(--accent); color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
-.copy-btn:focus-visible { outline: 3px solid var(--line); outline-offset: 2px; }
-@media (max-width: 520px) { .tips li { grid-template-columns: 1fr; } .box-b, .box-h { padding-left: 16px; padding-right: 16px; } }
+.copy-btn { justify-self: start; min-height: 44px; padding: 0 18px; border-radius: 12px; border: 0; background: var(--deep); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.copy-btn:focus-visible { outline: 3px solid var(--soft); outline-offset: 2px; }
+@media (max-width: 560px) { .tips li { grid-template-columns: 1fr; gap: 6px; } .facts { grid-template-columns: 1fr; } .fact + .fact { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); } }
 </style>
 
 <div class="wrap">
   <p class="guide"><b>${esc(label)}</b> 블로그 카드 시안입니다. 카드 두 장을 각각 그림으로 저장해 블로그에 올리고, 맨 아래 글은 본문에 붙여 넣습니다. 점선 칸은 시험지와 함께 받으면 채웁니다.</p>
 
   <section class="card" aria-label="${esc(exam.school)} 국어 시험은">
-    <div class="card-top"><img src="${logo('mark-white.png')}" alt=""><span>보라국어 정기고사 분석</span><span class="rule"></span></div>
-    <h1>${esc(exam.school)} ${esc(exam.grade.replace('고', ''))}학년 '${esc(subject)}'<small>${year} ${half}고사</small></h1>
+    <div class="card-top"><img src="${logo('logo-h.png')}" alt="보라국어"><span>정기고사 분석</span></div>
+    <h1><b>${esc(exam.school)}</b> ${esc(exam.grade.replace('고', ''))}학년 ${esc(subject)}<small>${year} ${half}고사</small></h1>
     <dl class="facts">${factHtml}</dl>
     <div><p class="range-k">시험 범위</p><ul class="range">${rangeHtml}</ul></div>
-    <div class="box">
-      <div class="box-h"><span class="badge">1</span><h2>${esc(exam.school)} 국어 시험은</h2></div>
-      <div class="box-b">
-        <ol class="points">${pointHtml}</ol>
-        <div class="bars">${bars}</div>
-        <p class="meta">출처: ${esc(srcLine)} (교과서 ${textbookPct}%) · 배점으로 본 난도: 하 ${lv.하} · 중 ${lv.중} · 상 ${lv.상}</p>
-        ${cutLine}
-      </div>
+    <div class="sec">
+      <h2>${esc(exam.school)} 국어 시험은</h2>
+      <ol class="points">${pointHtml}</ol>
+      <div class="bars">${bars}</div>
+      <p class="meta">출처: ${esc(srcLine)} (교과서 ${textbookPct}%) · 배점으로 본 난도: 하 ${lv.하} · 중 ${lv.중} · 상 ${lv.상}</p>
+      ${cutLine}
     </div>
-    <div class="foot"><img src="${logo('logo-h-white.png')}" alt="보라국어"></div>
+    <div class="foot"><span>${esc(exam.school)} ${esc(exam.grade)} · ${year} ${half}고사</span><img src="${logo('mark.png')}" alt=""></div>
   </section>
 
   <section class="card" aria-label="${esc(exam.school)} 국어 내신 대비 전략">
-    <div class="card-top"><img src="${logo('mark-white.png')}" alt=""><span>보라국어 정기고사 분석</span><span class="rule"></span></div>
-    <div class="box">
-      <div class="box-h"><span class="badge">2</span><h2>${esc(exam.school)} 국어 내신 대비 전략</h2></div>
-      <div class="box-b"><ol class="tips">${tipHtml}</ol></div>
+    <div class="card-top"><img src="${logo('logo-h.png')}" alt="보라국어"><span>정기고사 분석</span></div>
+    <div class="sec">
+      <h2>${esc(exam.school)} 국어 내신 대비 전략</h2>
+      <ol class="tips">${tipHtml}</ol>
     </div>
-    <div class="foot"><img src="${logo('logo-h-white.png')}" alt="보라국어"></div>
+    <div class="foot"><span>${esc(exam.school)} ${esc(exam.grade)} · ${year} ${half}고사</span><img src="${logo('mark.png')}" alt=""></div>
   </section>
 
   <section class="copy-box">
@@ -183,5 +199,8 @@ document.getElementById('copy').addEventListener('click', function () {
 </script>
 `;
 const out = path.join(process.env.OUT || __dirname, `${exam.school}-${exam.term.replace(' ', '')}.html`);
-fs.writeFileSync(out, html);
+// 옛한글 낱자는 기본 글씨체 가운데 옛한글을 그릴 줄 아는 것으로 따로 그립니다 (안 그러면 글자가 깨짐)
+const html2 = html.replace(/[\u1100-\u11FF\uA960-\uA97F\uD7B0-\uD7FF]+/g, m => `<span class="old">${m}</span>`)
+  .replace('</style>', '.old { font-family: "Apple SD Gothic Neo", "Noto Sans CJK KR", "Noto Sans KR", "Malgun Gothic", sans-serif; }\n</style>');
+fs.writeFileSync(out, html2);
 console.log(out);
