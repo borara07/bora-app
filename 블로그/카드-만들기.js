@@ -192,7 +192,7 @@ h1 small { display: block; font-family: var(--body); font-size: 15px; font-weigh
   ${keys.length ? `<section class="card" aria-label="점수를 가른 문항">
     <div class="card-top"><img src="${logo('logo-h.png')}" alt="보라국어"><span>정기고사 분석</span></div>
     <div class="sec">
-      <h2>점수를 가른 ${['', '한', '두', '세', '네', '다섯'][keys.length] || keys.length} 문항</h2>
+      <h2>점수를 가른 문항</h2>
       <ol class="keys">${keyHtml}</ol>
     </div>
     <div class="foot"><span>${esc(exam.school)} ${esc(exam.grade)} · ${year} ${half}고사</span><img src="${logo('mark.png')}" alt=""></div>
