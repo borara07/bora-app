@@ -66,6 +66,17 @@ const keyHtml = keys.map(k => `<li><span class="kno">${esc(noTxt(k.no))}<small>�
 const cutLine = (exam.cut || exam.average)
   ? `<p class="cut">${exam.cut ? '1등급 컷 <b>' + esc(exam.cut) + '</b>' : ''}${exam.cut && exam.average ? ' · ' : ''}${exam.average ? '평균 <b>' + esc(exam.average) + '</b>' : ''}</p>`
   : `<p class="cut">${missing('1등급 컷 · 평균')}</p>`;
+const pal = ['#582b8d', '#8b68b5', '#bba2cc', '#ddd0ea', '#cfcbd6', '#a9a3b3'];
+let acc = 0;
+const stops = areas.map((a, i) => { const st = acc; acc += a.p / full * 100; return `${pal[i]} ${st.toFixed(2)}% ${acc.toFixed(2)}%`; }).join(',');
+const donut = `<div class="donut" style="background:conic-gradient(${stops})"><div><b>${areas.length}</b><span>개 영역</span></div></div>`;
+const legend = areas.map((a, i) => `<li><i style="background:${pal[i]}"></i><span>${esc(a.k)}</span><b>${a.n}문항</b><em>${a.p}점 · ${Math.round(a.p / full * 100)}%</em></li>`).join('');
+const objPts = [...new Set(obj.map(q => q.point))].sort((a, b) => a - b);
+const lvPts = k => { const ps = [...new Set(obj.filter(q => levels[q.no] === k).map(q => q.point))].sort((a, b) => a - b); return ps.length ? (ps.length > 1 ? ps[0] + '~' + ps[ps.length - 1] : ps[0]) + '점' : ''; };
+const lvMax = Math.max(1, lv.상, lv.중, lv.하);
+const lvBars = `<div class="vbars">${['상', '중', '하'].map(k => `<div class="vb"><b>${lv[k]}</b><div class="vt"><i style="height:${lv[k] / lvMax * 100}%"></i></div><span>${k}</span><small>${lvPts(k)}</small></div>`).join('')}</div>`;
+const kpis = `<div class="kpis"><div><b>${qs.length}</b><span>전체 문항</span></div><div><b>${obj.length}</b><span>선택형</span></div><div><b>${essay.length}</b><span>서답형</span></div><div><b>${textbookPct}<small>%</small></b><span>교과서 출제</span></div><div><b>${objPts.length ? objPts[0] + (objPts.length > 1 ? '~' + objPts[objPts.length - 1] : '') : '—'}</b><span>배점 범위</span></div></div>`;
+const charts = `${kpis}<div class="charts"><section><h3>영역별 출제 비중</h3><div class="dwrap">${donut}<ul class="legend">${legend}</ul></div></section><section><h3>배점으로 본 난도</h3>${lvBars}</section></div>`;
 const bars = areas.map(a => `<div class="bar"><span class="bk">${esc(a.k)}</span><span class="bt"><i style="width:${(a.p / full * 100).toFixed(1)}%"></i></span><span class="bv">${a.n}문항 · ${a.p}점</span></div>`).join('');
 
 // 블로그 본문에 붙여 넣을 글
@@ -143,6 +154,32 @@ h1 small { display: block; font-family: var(--body); font-size: 15px; font-weigh
 .bt { height: 8px; background: var(--paper); border-radius: 4px; overflow: hidden; }
 .bt i { display: block; height: 100%; background: var(--deep); border-radius: 4px; }
 .bv { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.kpis div { padding: 12px 4px; text-align: center; }
+.kpis div + div { border-left: 1px solid var(--line); }
+.kpis b { display: block; font-family: var(--title); font-weight: 700; font-size: clamp(22px, 4.6vw, 30px); line-height: 1.15; color: var(--deep); font-variant-numeric: tabular-nums; }
+.kpis small { font-size: .6em; }
+.kpis span { font-size: 12.5px; color: var(--muted); }
+.charts { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; }
+.charts h3 { font-size: 16px; font-weight: 600; color: var(--ink); margin: 0 0 12px; }
+.dwrap { display: flex; align-items: center; gap: 18px; }
+.donut { width: 120px; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; flex: none; }
+.donut div { width: 62%; aspect-ratio: 1; border-radius: 50%; background: var(--paper); display: grid; place-items: center; align-content: center; }
+.donut b { font-family: var(--title); font-weight: 700; font-size: 26px; line-height: 1; color: var(--deep); }
+.donut span { font-size: 11.5px; color: var(--muted); }
+.legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 14.5px; }
+.legend li { display: grid; grid-template-columns: 11px auto 1fr; gap: 2px 8px; align-items: center; }
+.legend i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+.legend b { font-weight: 600; text-align: right; }
+.legend em { grid-column: 2 / 4; font-style: normal; color: var(--muted); font-size: 12.5px; }
+.vbars { display: flex; gap: 22px; justify-content: center; align-items: flex-end; height: 140px; }
+.vb { display: grid; justify-items: center; gap: 5px; width: 56px; }
+.vb b { font-family: var(--title); font-weight: 700; font-size: 19px; color: var(--ink); line-height: 1; }
+.vt { height: 82px; width: 28px; background: var(--pale); border-radius: 7px; display: flex; align-items: flex-end; overflow: hidden; }
+.vt i { display: block; width: 100%; background: var(--deep); border-radius: 7px 7px 0 0; }
+.vb span { font-weight: 600; color: var(--deep); font-size: 14px; line-height: 1; }
+.vb small { font-size: 11.5px; color: var(--muted); white-space: nowrap; line-height: 1; }
+@media (max-width: 600px) { .charts { grid-template-columns: 1fr; } .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } .kpis div:nth-child(4) { border-left: 0; } .kpis div:nth-child(n+4) { border-top: 1px solid var(--line); } }
 .meta { font-size: 13.5px; color: var(--muted); margin: 0; }
 .cut { margin: 0; font-size: 15px; }
 .tips { list-style: none; margin: 0; padding: 0; display: grid; }
@@ -182,8 +219,8 @@ h1 small { display: block; font-family: var(--body); font-size: 15px; font-weigh
     <div class="sec">
       <h2>${esc(exam.school)} 국어 시험은</h2>
       <ol class="points">${pointHtml}</ol>
-      <div class="bars">${bars}</div>
-      <p class="meta">출처: ${esc(srcLine)} (교과서 ${textbookPct}%) · 배점으로 본 난도: 하 ${lv.하} · 중 ${lv.중} · 상 ${lv.상}</p>
+      ${charts}
+      <p class="meta">출처: ${esc(srcLine)} · 난도는 배점으로 나눴습니다 (가장 높은 배점 = 상, 가장 낮은 배점 = 하)</p>
       ${cutLine}
     </div>
     <div class="foot"><span>${esc(exam.school)} ${esc(exam.grade)} · ${year} ${half}고사</span><img src="${logo('mark.png')}" alt=""></div>
