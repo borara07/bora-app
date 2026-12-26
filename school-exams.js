@@ -603,7 +603,7 @@ var SCHOOL_EXAMS = [
     best: 10,
     hardest: 23,
 
-    grading: "",
+    grading: "중간고사 30% · 기말고사 30% · 수행평가 40% (광고 비평하기 20% · 진로·학업 탐색 독서 활동 20%)",
     cut: "",
     average: "",
     range: [
