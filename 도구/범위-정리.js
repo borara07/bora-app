@@ -86,7 +86,9 @@ function unitsByNo(key, big, sub) {
   return (BOOKS[key] || []).filter(r => !r.isBig && r.bigNo === big && (sub ? r.subNo === sub : r.subNo)).map(r => rowView(r));
 }
 function unitsFor(key, a, b) {
-  return (BOOKS[key] || []).filter(r => !r.isBig && r.s != null && r.s <= b && r.e >= a && !/^부록|^출처/.test(r.unit))
+  const hit = (BOOKS[key] || []).filter(r => !r.isBig && r.s != null && r.s <= b && r.e >= a && !/^부록|^출처/.test(r.unit));
+  /* 큰 단원 줄(20~31) 안에 더 잘게 나눈 줄(30~31)이 함께 걸리면 잘게 나눈 줄만 씁니다 */
+  return hit.filter(r => !hit.some(q => q !== r && q.s >= r.s && q.e <= r.e && (q.e - q.s) < (r.e - r.s)))
     .map(r => ({
       pages: r.s + '–' + (r.e >= 9999 ? '' : r.e),
       big: r.big, unit: r.unit, works: r.works,
@@ -106,10 +108,12 @@ for (const s of SCHED) {
     if (label && !/올림포스|주탐독/.test(label)) { subject = s.subject; bookName = mainName; skip = ''; }
     /* 앞에서부터 차례로 읽으며, '교과서' · '공통국어2' · '올림포스' 같은 말이 나오면 그 뒤 쪽수의 책을 바꿉니다.
        학평·모의고사·자이스토리 뒤의 쪽수는 교과서 차례로 풀 수 없어서 건너뜁니다. */
-    const re = /([1-6]\s*\(\s*[1-6]\s*\)|[1-6]\s*[–~\-]\s*[1-6]\s*단원|[1-6]\s*단원|올림포스|자이스토리|수능특강|수특|\d+월\s*학평|학력평가|모의고사|교과서(?:\([^)]*\))?|공통국어\s*[12]|주탐독|p\.?\s*\d+(?:\s*[–\-~]\s*\d+)?(?:\s*·\s*\d+(?:\s*[–\-~]\s*\d+)?)*)/g;
+    const re = /([1-6]\s*\(\s*[1-6]\s*\)|[1-6]\s*[–~\-]\s*[1-6]\s*단원|[1-6]\s*단원|올림포스|자이스토리|수능특강|수특|\d+월\s*학평|학력평가|모의고사|교과서(?:\([^)]*\))?|공통국어\s*[12]|주탐독|p\.?\s*\d+(?:\s*[–\-~]\s*\d+)?(?:\s*·\s*\d+(?:\s*[–\-~]\s*\d+)?)*|\d{2,3}\s*[–\-~]\s*\d{2,3}(?!\s*단원|\d))/g;
     let m;
     while ((m = re.exec(raw))) {
-      const t = m[1];
+      let t = m[1];
+      /* 올림포스 뒤에 'p.' 없이 적은 쪽수(`· 118–133(중세 국어 제외)`)도 쪽수로 읽습니다. 다른 책에서는 건너뜁니다 */
+      if (/^\d/.test(t) && /[–\-~]/.test(t) && !/단원|\(/.test(t)) { if (bookName !== '올림포스') continue; t = 'p.' + t; }
       const un = t.match(/^([1-6])\s*\(\s*([1-6])\s*\)$/) || t.match(/^([1-6])\s*(?:[–~\-]\s*([1-6])\s*)?단원$/);
       if (un) {
         /* '3(2)' 같은 단원 번호는 늘 교과서를 가리킵니다 (올림포스는 01·02 로 셉니다) */
