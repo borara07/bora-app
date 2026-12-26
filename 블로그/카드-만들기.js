@@ -64,7 +64,8 @@ const keys = (B.key || []).map(([no, t, d]) => ({ q: qs.find(q => String(q.no) =
 const noTxt = no => String(no).replace(/^서답형\s*/, '서');
 const tagOf = no => String(no) === String(exam.best) ? '대표 유형' : String(no) === String(exam.hardest) ? '고난도' : '';
 const keyHtml = keys.map(k => `<li><span class="kno">${esc(noTxt(k.no))}<small>번</small></span><div><div class="kh"><h4>${tagOf(k.no) ? `<em class="ktag">${tagOf(k.no)}</em>` : ''}${esc(k.t)}</h4><span class="kp">${k.q.point}점</span></div><p>${esc(k.d).replace(/'-[^' ]+-'/g, m => `<span class="nw">${m}</span>`)}</p></div></li>`).join('');
-const cutLine = exam.average ? `<p class="cut">평균 <b>${esc(exam.average)}</b> (학교 공개)</p>` : `<p class="cut">${missing('평균 (학교 공개)')}</p>`;
+// 평균은 학교가 공개한 값이 있을 때만 보입니다. 없으면 빈칸도 두지 않습니다 (선생님 결정, 26-12-26)
+const cutLine = exam.average ? `<p class="cut">평균 <b>${esc(exam.average)}</b> (학교 공개)</p>` : '';
 const pal = ['#582b8d', '#8b68b5', '#bba2cc', '#ddd0ea', '#cfcbd6', '#a9a3b3'];
 let acc = 0;
 const stops = areas.map((a, i) => { const st = acc; acc += a.p / full * 100; return `${pal[i]} ${st.toFixed(2)}% ${acc.toFixed(2)}%`; }).join(',');
