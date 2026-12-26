@@ -43,7 +43,7 @@ const year = '20' + exam.term.slice(0, 2);
 const book = (sched.book || '').trim();
 const subject = sched.subject || '국어';
 const textbookPct = Math.round((sources.find(s => s.k === '교과서') || { n: 0 }).n / qs.length * 100);
-const missing = t => `<span class="todo">${t} — 시험지와 함께 받으면 채웁니다</span>`;
+const missing = t => `<span class="todo">${t} — 알려 주시면 채웁니다</span>`;
 const B = exam.blog || { points: [], tips: [] };
 
 const compo = `선택형 ${obj.length}문항 ${sum(obj)}점` + (essay.length ? `, 서답형 ${essay.length}문항 ${sum(essay)}점` : ', 서답형 없음');
@@ -92,7 +92,7 @@ const plain = [
 ].join('\n');
 
 const allText = JSON.stringify(exam) + plain + label + subject + book + year + half + compo + areaLine + srcLine + JSON.stringify(sched)
-  + '정기고사 분석 국어 시험은 내신 대비 전략 시험 범위 출처 교과서 배점으로 본 난도 하 중 상 학년 평가 비율 등급 컷 평균 시험지와 함께 받으면 채웁니다 블로그 본문에 붙여 넣을 글 복사 문항 점 카드 시안입니다 두 장을 각각 그림으로 저장해 올리고 맨 아래는 넣습니다 점선 칸은 선택했어요 길게 눌러 복사했어요 보라국어';
+  + '정기고사 분석 국어 시험은 내신 대비 전략 시험 범위 출처 교과서 배점으로 본 난도 하 중 상 학년 평가 비율 등급 컷 평균 알려 주시면 채웁니다 블로그 본문에 붙여 넣을 글 복사 문항 점 카드 시안입니다 두 장을 각각 그림으로 저장해 올리고 맨 아래는 넣습니다 점선 칸은 선택했어요 길게 눌러 복사했어요 보라국어';
 const fontFaces = [
   fontFace('Paperlogy', 'Paperlogy-6SemiBold.ttf', 600, allText),
   fontFace('Paperlogy', 'Paperlogy-7Bold.ttf', 700, allText),
@@ -211,7 +211,7 @@ h1 small { display: block; font-family: var(--body); font-size: 15px; font-weigh
 </style>
 
 <div class="wrap">
-  <p class="guide"><b>${esc(label)}</b> 블로그 카드 시안입니다. 카드 ${keys.length ? '세' : '두'} 장을 각각 그림으로 저장해 블로그에 올리고, 맨 아래 글은 본문에 붙여 넣습니다. 점선 칸은 시험지와 함께 받으면 채웁니다.</p>
+  <p class="guide"><b>${esc(label)}</b> 블로그 카드 시안입니다. 카드 ${keys.length ? '세' : '두'} 장을 각각 그림으로 저장해 블로그에 올리고, 맨 아래 글은 본문에 붙여 넣습니다. 점선 칸(평가 비율·1등급 컷·평균)은 학교 평가 계획이나 성적표를 보고 알려 주시면 채웁니다.</p>
 
   <section class="card" aria-label="${esc(exam.school)} 국어 시험은">
     <div class="card-top"><img src="${logo('logo-h.png')}" alt="보라국어"><span>정기고사 분석</span></div>
