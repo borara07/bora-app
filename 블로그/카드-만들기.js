@@ -83,7 +83,7 @@ const bars = areas.map(a => `<div class="bar"><span class="bk">${esc(a.k)}</span
 // 블로그 본문에 붙여 넣을 글
 const plain = [
   `[${exam.school} ${exam.grade.replace('고', '')}학년 ${year} ${half}고사 국어 분석]`, '',
-  `· 과목: ${subject}`, `· 교과서: ${book || '—'}`, `· 평가 비율: ${exam.grading || '(시험지와 함께 받으면 채움)'}`,
+  `· 과목: ${subject}`, `· 교과서: ${book || '—'}`, `· 평가 비율: ${exam.grading || '(알려 주시면 채움)'}`,
   `· 문항 구성: ${compo} (만점 ${full}점)`, `· 영역: ${areaLine}`, `· 출처: ${srcLine}`, '',
   `■ ${exam.school} 국어 시험은`, ...B.points.map(([t, d], i) => `${i + 1}. ${t}\n   ${d}`), '',
   ...(keys.length ? ['■ 눈여겨볼 문항', ...keys.map(k => `${noTxt(k.no)}번 ${tagOf(k.no) ? '[' + tagOf(k.no) + '] ' : ''}${k.t} (${k.q.point}점)\n   ${k.d}`), ''] : []),
