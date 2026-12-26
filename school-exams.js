@@ -23,7 +23,6 @@
 
    ▶ 블로그 글 '##고 정기고사 분석' 에만 쓰는 것 (학생 앱에는 나오지 않습니다)
        grading  평가 비율       (예: "중간 30% · 기말 30% · 수행 40%")  학교 평가 계획을 보고 적습니다 (시험지에는 없음)
-       cut      1등급 컷        (예: "100점")   학교가 공개했거나 학생들이 알려 준 것만
        average  평균            (예: "80점대")  학교가 공개한 것만. 학원 학생 평균은 쓰지 않습니다
        blog     블로그 문장     points: '##고 국어 시험은' 세 가지 [제목, 설명]
                                tips:   '##고 국어 내신 대비 전략' 세 가지 [제목, 설명]
@@ -111,7 +110,6 @@ var SCHOOL_EXAMS = [
     hardest: 22,
 
     grading: "",
-    cut: "",
     average: "",
     blog: {
       points: [
@@ -171,7 +169,6 @@ var SCHOOL_EXAMS = [
     hardest: 19,
 
     grading: "",
-    cut: "",
     average: "",
     range: [
       "[공통국어2 A] 교과서 p.67–87 / 10월 학력평가 24–27번 지문(비평하는 글)",
@@ -243,7 +240,6 @@ var SCHOOL_EXAMS = [
     hardest: 22,
 
     grading: "",
-    cut: "",
     average: "",
     blog: {
       points: [
@@ -305,8 +301,7 @@ var SCHOOL_EXAMS = [
     best: 14,
     hardest: 17,
 
-    grading: "",
-    cut: "",
+    grading: "1차 정기시험 30% · 2차 정기시험 30% · 수행평가 40% (고전-현대 소설 연계 해석 팟캐스트 20% · 매체 분석 비평문 쓰기 20%)",
     average: "",
     range: [
       "[교과서 외] 허생전_박지원 · 좋은 이웃_김애란 · 학습지 전체",
@@ -371,8 +366,7 @@ var SCHOOL_EXAMS = [
     best: 5,
     hardest: 19,
 
-    grading: "",
-    cut: "",
+    grading: "중간고사 30% · 기말고사 30% · 수행평가 40% (관심 분야 프레젠테이션 20% · 자전적 소설 쓰고 평가하기 20%)",
     average: "",
     range: [
       "[A] 교과서 p.76–87 · p.178–191",
@@ -446,8 +440,7 @@ var SCHOOL_EXAMS = [
     best: 6,
     hardest: 12,
 
-    grading: "",
-    cut: "",
+    grading: "중간고사 25% · 기말고사 25% · 수행평가 50% (매개체를 활용한 자아성찰시 창작 25% · 하나의 주제, 여러 관점, 하나의 논증 25%)",
     average: "",
     range: [
       "문법 유인물",
@@ -526,7 +519,6 @@ var SCHOOL_EXAMS = [
     hardest: 16,
 
     grading: "선택형 30% · 서술형 30% · 수행평가 40%",
-    cut: "",
     average: "",
     range: [
       "학습지 · 수업 유인물",
@@ -604,7 +596,6 @@ var SCHOOL_EXAMS = [
     hardest: 23,
 
     grading: "중간고사 30% · 기말고사 30% · 수행평가 40% (광고 비평하기 20% · 진로·학업 탐색 독서 활동 20%)",
-    cut: "",
     average: "",
     range: [
       "[국어A] 교과서 p.60–87 · 관련 유인물 / 26년 3월 학평 8–10번, 6월 7–10번, 9월 7–10번, 10월 1–3·7–10번",
@@ -683,7 +674,6 @@ var SCHOOL_EXAMS = [
     hardest: 12,
 
     grading: "",
-    cut: "",
     average: "",
     blog: {
       points: [
@@ -738,7 +728,6 @@ var SCHOOL_EXAMS = [
     hardest: 13,
 
     grading: "",
-    cut: "",
     average: "",
     blog: {
       points: [
@@ -803,7 +792,6 @@ var SCHOOL_EXAMS = [
     hardest: 13,
 
     grading: "",
-    cut: "",
     average: "",
     range: [
       "4(1) 인공 지능과 인간의 미래 (인공 지능과 인간의 공존 · 저건 사람도 아니다 · 인공 지능, 일상을 혁신하는 기술의 힘)",
@@ -879,7 +867,6 @@ var SCHOOL_EXAMS = [
     hardest: 22,
 
     grading: "",
-    cut: "",
     average: "",
     range: [
       "교과서(비상 강) p.58–93 · 154–167 / 2026학년도 10월 고1 전국연합학력평가 43–45번",
@@ -949,7 +936,6 @@ var SCHOOL_EXAMS = [
     hardest: 14,
 
     grading: "",
-    cut: "",
     average: "",
     blog: {
       points: [

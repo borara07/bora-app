@@ -64,9 +64,7 @@ const keys = (B.key || []).map(([no, t, d]) => ({ q: qs.find(q => String(q.no) =
 const noTxt = no => String(no).replace(/^서답형\s*/, '서');
 const tagOf = no => String(no) === String(exam.best) ? '대표 유형' : String(no) === String(exam.hardest) ? '고난도' : '';
 const keyHtml = keys.map(k => `<li><span class="kno">${esc(noTxt(k.no))}<small>번</small></span><div><div class="kh"><h4>${tagOf(k.no) ? `<em class="ktag">${tagOf(k.no)}</em>` : ''}${esc(k.t)}</h4><span class="kp">${k.q.point}점</span></div><p>${esc(k.d).replace(/'-[^' ]+-'/g, m => `<span class="nw">${m}</span>`)}</p></div></li>`).join('');
-const cutLine = (exam.cut || exam.average)
-  ? `<p class="cut">${exam.cut ? '1등급 컷 <b>' + esc(exam.cut) + '</b>' : ''}${exam.cut && exam.average ? ' · ' : ''}${exam.average ? '평균 <b>' + esc(exam.average) + '</b>' : ''}</p>`
-  : `<p class="cut">${missing('1등급 컷 · 평균')}</p>`;
+const cutLine = exam.average ? `<p class="cut">평균 <b>${esc(exam.average)}</b> (학교 공개)</p>` : `<p class="cut">${missing('평균 (학교 공개)')}</p>`;
 const pal = ['#582b8d', '#8b68b5', '#bba2cc', '#ddd0ea', '#cfcbd6', '#a9a3b3'];
 let acc = 0;
 const stops = areas.map((a, i) => { const st = acc; acc += a.p / full * 100; return `${pal[i]} ${st.toFixed(2)}% ${acc.toFixed(2)}%`; }).join(',');
@@ -92,7 +90,7 @@ const plain = [
 ].join('\n');
 
 const allText = JSON.stringify(exam) + plain + label + subject + book + year + half + compo + areaLine + srcLine + JSON.stringify(sched)
-  + '정기고사 분석 국어 시험은 내신 대비 전략 시험 범위 출처 교과서 배점으로 본 난도 하 중 상 학년 평가 비율 등급 컷 평균 알려 주시면 채웁니다 블로그 본문에 붙여 넣을 글 복사 문항 점 카드 시안입니다 두 장을 각각 그림으로 저장해 올리고 맨 아래는 넣습니다 점선 칸은 선택했어요 길게 눌러 복사했어요 보라국어';
+  + '정기고사 분석 국어 시험은 내신 대비 전략 시험 범위 출처 교과서 배점으로 본 난도 하 중 상 학년 평가 비율 평균 알려 주시면 채웁니다 블로그 본문에 붙여 넣을 글 복사 문항 점 카드 시안입니다 두 장을 각각 그림으로 저장해 올리고 맨 아래는 넣습니다 점선 칸은 선택했어요 길게 눌러 복사했어요 보라국어';
 const fontFaces = [
   fontFace('Paperlogy', 'Paperlogy-6SemiBold.ttf', 600, allText),
   fontFace('Paperlogy', 'Paperlogy-7Bold.ttf', 700, allText),
